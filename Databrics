@@ -55,7 +55,17 @@ Lakeflow Declarative Pipelines
 Lakeflow pipeline is a data pipeline in Databrics where dataflow is declarative developer needs to think about what they want in code instead of thinking how they perform that task. 
 
 Databricks Asset Bundles
+It creates a group of source code, test, and resources such as jobs, pipelines and ML assets in one package called as bundle. Which is uses to deploy by Databrics CLI or inside it workspace. 
+Bundles configure by .yaml file. One main root .yaml file contains small pieces of .yaml files such as one small piece contain jobs, another file contain pipeline etc. 
+
 Databricks SQL Warehouse
+It integrates data with BI and visualization, ETL Transformation
+
 Databricks Genie
+It is an AI assistant to ask any questions about Databrics task using natural language, create pipeline and much more. 
+
 Databricks Visual Prep
+It is no code, drag and drop canvas that represent data visually. When stakeholders want to see entire pipeline with complete information within 2-5 min, analyst or engineer use this tool. 
+
 Databricks Lakebase
+It is a postgres database which are inside Databrics lakehouse. 

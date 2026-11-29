@@ -68,4 +68,4 @@ Databricks Visual Prep
 It is no code, drag and drop canvas that represent data visually. When stakeholders want to see entire pipeline with complete information within 2-5 min, analyst or engineer use this tool. 
 
 Databricks Lakebase
-It is a postgres database which are inside Databrics lakehouse. 
+It is a postgres database which are inside Databrics lakehouse platform to handle OLTP workload alongside analytics. 

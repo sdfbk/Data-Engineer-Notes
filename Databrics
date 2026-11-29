@@ -49,7 +49,11 @@ Silver layer: It transform data which are ingested from bronze layer
 Gold layer: Final data placed in dimensional modelling for dashboard preparation. 
 
 Lakeflow Jobs
+It orchestrate Databrics workflow or entire data pipeline
+
 Lakeflow Declarative Pipelines
+Lakeflow pipeline is a data pipeline in Databrics where dataflow is declarative developer needs to think about what they want in code instead of thinking how they perform that task. 
+
 Databricks Asset Bundles
 Databricks SQL Warehouse
 Databricks Genie

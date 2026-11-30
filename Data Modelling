@@ -1,0 +1,12 @@
+What is Data Modeling and its Types?
+Data Modelling is an blueprint or architecture that shows how data store, connect and retrive. 
+Because of this data easy to understand, improve query performance, make system scalable. 
+OLTP vs OLAP Databases
+ETL Fundamentals and Architecture
+Databricks Free Edition
+Incremental Data Loading (Bronze Layer)
+Silver Layer MERGE or UPSERT
+Dimensional Data Model Basics
+STAR vs SNOWFLAKE Schema
+Types of Facts and Dimensions
+Slowly Changing Dimensions Type-1 and Type-2

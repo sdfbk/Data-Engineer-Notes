@@ -14,10 +14,22 @@ It will Extract data from source and also keep the replica of data as Raw or in 
 Transform data by performance data cleaning process, Improve the quality of data or Enrich data in Silver layer. upsert (insert new row or update in existing one) Transform data. 
 After successfully transform data will load for further analysis. 
 
-Databricks Free Edition
-Incremental Data Loading (Bronze Layer)
-Silver Layer MERGE or UPSERT
 Dimensional Data Model Basics
+This modelling based on fact and dimension tables to represent complex huge data into simple format. 
+Fact table: It contains numerical and figure data. Which are aggregate, company's revenue, profit, loss, Employees Salary etc
+Dimension table: It is a context of fact means it describe actions where actions are in fact table eg., Department, Customer name, Customer order etc. 
+
 STAR vs SNOWFLAKE Schema
+STAR Schema: 1 fact table and multiple denormalize dimension tables. 
+Use for simple joins, and to perform simple query. It is default schema mostly used in companies. 
+SNOWFLAKES Schema: Sometimes 1 or 2 fact tables and multiple normalize dimension table means sub-dimension table indirectly connected with fact by connecting with main dimension. 
+Use for complex joins and complex query. 
+
 Types of Facts and Dimensions
+Types of facts:
+1) Transctional Facts: 1 row 1 transaction. Each row in table is independent
+2) Periodic Facts: Operation perform on group of row means each row contain data which are aggregate such as average of salary, Total Revenue
+3) Accumulative Facts: 
+4) Factless facts: row contain data which are useless like customer ID, Order ID
+
 Slowly Changing Dimensions Type-1 and Type-2

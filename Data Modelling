@@ -29,7 +29,12 @@ Types of Facts and Dimensions
 Types of facts:
 1) Transctional Facts: 1 row 1 transaction. Each row in table is independent
 2) Periodic Facts: Operation perform on group of row means each row contain data which are aggregate such as average of salary, Total Revenue
-3) Accumulative Facts: 
+3) Accumulating Facts: It contains whole journey of entity or workflow from start to end eg. Customer tracking order
 4) Factless facts: row contain data which are useless like customer ID, Order ID
+Types of Dimensions:
+1) Comformed Dimension:
+2) Role playing Dimension:
+3) Junk Dimension:
+4) Degenerate Dimension:
 
 Slowly Changing Dimensions Type-1 and Type-2

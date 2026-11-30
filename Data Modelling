@@ -27,14 +27,23 @@ Use for complex joins and complex query.
 
 Types of Facts and Dimensions
 Types of facts:
-1) Transctional Facts: 1 row 1 transaction. Each row in table is independent
+1) Transactional Facts: 1 row 1 transaction. Each row in table is independent
 2) Periodic Facts: Operation perform on group of row means each row contain data which are aggregate such as average of salary, Total Revenue
 3) Accumulating Facts: It contains whole journey of entity or workflow from start to end eg. Customer tracking order
 4) Factless facts: row contain data which are useless like customer ID, Order ID
 Types of Dimensions:
-1) Comformed Dimension:
-2) Role playing Dimension:
-3) Junk Dimension:
-4) Degenerate Dimension:
+1) Comformed Dimension: Dimension which are connected to 2 fact tables such as payment dimension connect to order and also cancel order. 
+2) Role playing Dimension: Dimension that connect to more than one data in fact table. At a time it will connect to 1 active connection
+3) Junk Dimension: It contains data which are not related or useless data. 
+4) Degenerate Dimension: Dimensions contain less data, hardly 2-3 data
 
-Slowly Changing Dimensions Type-1 and Type-2
+Slowly Changing Dimensions
+type 0: No change in tables
+type 1: Keep only updated data if data is already present or insert new data. 
+type 2: It contains new column such as end date based on this if data already present and changes occur then end date will update and add new row for that changes. 
+
+Normalization:
+It is used to reduce redudancy of data, make data less complex, increase readability, performance of data
+1NF: It should not contains duplicate entries. 
+2NF: It should follows 1NF rule and all non key attributes should depends on primary or candidate key
+3NF: It should follows 2NF rule and non key attributes should not depends on another non key attributes (transitive dependency) 

@@ -1,8 +1,19 @@
 What is Data Modeling and its Types?
 Data Modelling is an blueprint or architecture that shows how data store, connect and retrive. 
-Because of this data easy to understand, improve query performance, make system scalable. 
+Because of this data easy to understand, improve query performance, make system scalable(System that handle growing workload, adding resources then also it will maintain it's performance and reliability.
+
 OLTP vs OLAP Databases
+OLTP: Online Transactional Processing that process day to day transaction. It works on realtime data. It works 100 -1000 data per milliseconds. 
+It used 3NF normalization. DBA, Clerks used this data. Eg., Flight, train hotel booking, ATM transaction, Banking etc. 
+OLAP: Online Analytical Processing that will processed data every second to minute. That analyze historical data and also it used OLTP data for analysis. Data is denormalize using Dimensional Data modelling
+Business Analyst and Data Analyst use this data architecture, Eg., Sales Performance analysis, Health Care Analysis, HR analytics
+
 ETL Fundamentals and Architecture
+ETL (Extract Transform Load), (Raw Enrich Curated) and also called Medallion (Bronze, Silver and Gold) Architecture. 
+It will Extract data from source and also keep the replica of data as Raw or in Bronze layer and that raw data can persistent(Every time maintain historical data by adding new data) or transient (Each time it will keep only updated data) which depends on business needs. 
+Transform data by performance data cleaning process, Improve the quality of data or Enrich data in Silver layer. upsert (insert new row or update in existing one) Transform data. 
+After successfully transform data will load for further analysis. 
+
 Databricks Free Edition
 Incremental Data Loading (Bronze Layer)
 Silver Layer MERGE or UPSERT

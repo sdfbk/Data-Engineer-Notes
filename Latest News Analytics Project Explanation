@@ -71,3 +71,61 @@ Ready-to-Use 30-Second Spoken Answer
 > Second, intraday incremental runs—moving from a single 8:00 AM batch schedule to 15- or 30-minute incremental pulls during market hours using watermarking so traders get near-real-time sentiment updates.
 > Third, market impact analytics in Gold—joining daily sentiment trends with stock price and volume metrics so Power BI can show not just news polarity, but how headlines correlate with actual price swings."
 > 
+Here is how each concept works, why it matters in a lakehouse like Databricks, and how it applies to your Latest News Analytics project.
+1. Query Pruning (Data Skipping)
+What it is:
+Query pruning is an optimization technique where the query engine skips reading data files or partitions that cannot possibly match your WHERE filter. Instead of scanning every file in a table, the engine checks metadata (such as partition boundaries or min/max column statistics in the Delta transaction log) and reads only relevant files.
+Example on your News project:
+Suppose your Gold news fact table stores 2 years of headlines across 500 tickers, and Power BI runs a query for today's "AAPL" news:
+SELECT headline, sentiment_label, published_at
+FROM gold_fact_news
+WHERE ticker = 'AAPL'
+  AND published_date = DATE '2026-12-12';
+
+If Delta file statistics record min and max values for published_date and ticker per file, Databricks skips files whose date range ends before 2026-12-12 or does not cover 'AAPL', reading far fewer bytes and returning results faster.
+2. Liquid Clustering
+What it is:
+Liquid clustering is a Delta Lake data-layout strategy that groups related rows together in data files based on clustering keys (CLUSTER BY). Unlike traditional Hive-style partitioning or ZORDER, liquid clustering is flexible: you can change clustering keys later using ALTER TABLE ... CLUSTER BY (...) without rewriting existing historical data, and it avoids small-file problems or rigid partition choices on high-cardinality or skewed columns. It also works hand-in-hand with query pruning (data skipping) because colocating matching values tightens file min/max ranges.
+Example on your News project:
+Traders and analysts mostly filter news by ticker and published_date. With liquid clustering:
+CREATE TABLE gold_fact_news (
+  news_id STRING,
+  ticker STRING,
+  published_date DATE,
+  published_at TIMESTAMP,
+  headline STRING,
+  sentiment_score DOUBLE,
+  sentiment_label STRING
+)
+CLUSTER BY (ticker, published_date);
+
+Later, if analysts start filtering heavily by sentiment_label and published_date instead, you can update the layout without rewriting old data:
+ALTER TABLE gold_fact_news
+CLUSTER BY (published_date, sentiment_label);
+
+(You can run OPTIMIZE gold_fact_news; when reclustering files.)
+3. Declarative Data Quality
+What it is:
+Declarative data quality means stating what valid data looks like using rules/constraints—rather than writing messy, scattered imperative if/else or filter scripts everywhere—and letting the pipeline framework enforce and track those rules automatically. In Databricks pipelines (such as Lakeflow Spark Declarative Pipelines), these rules are defined as expectations (EXPECT / CONSTRAINT ... EXPECT) that can log metrics, drop invalid rows, or fail a run when violated.
+Example on your News project:
+Suppose Finnhub occasionally returns a record with an empty headline, a published_at timestamp in the future, or an unexpected sentiment_label outside ('positive', 'negative', 'neutral'). Using a declarative SQL constraint on a pipeline table/view:
+CREATE STREAMING TABLE silver_news_clean (
+  CONSTRAINT valid_headline EXPECT (headline IS NOT NULL AND trim(headline) != ''),
+  CONSTRAINT valid_sentiment EXPECT (sentiment_label IN ('positive', 'negative', 'neutral')),
+  CONSTRAINT valid_timestamp EXPECT (published_at <= current_timestamp())
+)
+AS
+SELECT DISTINCT
+  news_id,
+  upper(trim(ticker)) AS ticker,
+  published_at,
+  CAST(published_at AS DATE) AS published_date,
+  headline,
+  sentiment_label
+FROM STREAM(bronze_finnhub_news);
+
+Depending on how you configure the expectation, invalid rows can be flagged/logged for observability, dropped so bad headlines do not pollute sentiment averages, or used to halt bad updates.
+How They Fit Together in an Interview Answer
+> "In my Latest News Analytics project, liquid clustering on ticker and published_date keeps related news rows grouped in Delta files so query pruning skips irrelevant files when Power BI filters by stock or date—while letting me evolve clustering keys later without rewriting history. Pairing that with declarative data quality expectations ensures blank headlines, invalid sentiment labels, or bad timestamps are caught and tracked systematically before reaching the Gold star schema."
+> 
+

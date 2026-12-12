@@ -48,3 +48,26 @@ Q9: In Power BI, what is the difference between Import mode and DirectQuery mode
 4. Quick Checklist Before Your Interview
  * Know your exact schema: Be ready to name 1–2 fact tables, 2–3 dimension tables, your business/unique keys, and one concrete example of SCD Type 1 vs. SCD Type 2 in your project.
  * Be honest about scope: Clearly distinguish what is automated in production (the 8:00 AM Databricks Job, Medallion Delta tables, email alerts, Serverless SQL Warehouse connection to Power BI) versus any future enhancements you plan to add (such as data quality assertions, dead-letter logging, or incremental partitioning).
+
+Future scope of this project?
+1. Automated Data Quality & Dead-Letter Quarantine (Best for Data Engineer / Analytics Engineer interviews)
+ * What to say: "Right now, my Silver layer handles deduplication and MERGE cleaning, and I receive job-level email alerts. Next, I want to add declarative data quality rules—like Lakeflow Spark Declarative Pipelines expectations or custom validation checks—to automatically quarantine malformed Finnhub records or null timestamps into a dead-letter Delta table instead of letting bad rows stall the pipeline."
+ * Why interviewers like it: Shows you care about pipeline resilience and observability beyond basic pass/fail notifications.
+2. Higher-Frequency Incremental Ingestion (Best for Financial / Market Domain fit)
+ * What to say: "Currently, the job runs once daily at 8:00 AM, which works well for morning market prep. Since financial news moves intraday, the next step is switching from a daily batch pull to micro-batch or event-driven incremental ingestion—for example, every 15–30 minutes during market hours using watermarks or checkpoints—so traders see breaking sentiment shifts faster."
+ * Why interviewers like it: Directly ties a technical upgrade to your core business problem (timely trader decisions).
+3. Domain-Specific Financial NLP & Entity Linking (Best for AI / NLP / Senior Analyst fit)
+ * What to say: "To improve sentiment accuracy on financial jargon—where words like 'drop' or 'cut' mean different things for inflation versus earnings—I plan to upgrade the sentiment scoring to a finance-tuned model like FinBERT and add entity/ticker extraction so multi-company articles map accurately to every affected stock in the Gold star schema."
+ * Why interviewers like it: Addresses a real limitation of general-purpose sentiment lexicons on financial headlines.
+4. Market Price Correlation in Gold (Best for Data Analyst / BI interviews)
+ * What to say: "In the Gold layer, I want to join daily news sentiment scores with historical stock price and volume data—such as daily returns or volatility—so the Power BI dashboard can measure whether sudden negative or positive news spikes actually correlate with price movements."
+ * Why interviewers like it: Moves the dashboard from descriptive reporting ("what happened in the news") to analytical impact ("how the market reacted").
+5. Unity Catalog Governance & Incremental Partitioning / Liquid Clustering (Best for Databricks-heavy roles)
+ * What to say: "As historical news volume grows across months and years, I plan to enable Liquid Clustering on the Bronze, Silver, and Gold Delta tables to optimize query pruning for Power BI, and enforce fine-grained access control and lineage tracking through Unity Catalog."
+ * Why interviewers like it: Demonstrates awareness of long-term cost, query performance, and enterprise governance on Databricks.
+Ready-to-Use 30-Second Spoken Answer
+> "I see three high-impact next steps for this project:
+> First, data quality observability—adding automated validation checks before the Silver MERGE so malformed API records route to a quarantine table with detailed error logs rather than just triggering a generic job alert.
+> Second, intraday incremental runs—moving from a single 8:00 AM batch schedule to 15- or 30-minute incremental pulls during market hours using watermarking so traders get near-real-time sentiment updates.
+> Third, market impact analytics in Gold—joining daily sentiment trends with stock price and volume metrics so Power BI can show not just news polarity, but how headlines correlate with actual price swings."
+> 

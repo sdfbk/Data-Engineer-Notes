@@ -1,0 +1,50 @@
+Upgrading your Latest News Analytics pipeline from a manual Google Colab + Google Drive Excel workflow to an automated Databricks Lakehouse + Serverless SQL Warehouse + Power BI architecture is a strong interview story. Interviewers love candidates who show why a first version broke down at scale and how they engineered an automated, reliable replacement.
+Below is a structured 60–90 second interview pitch, a walkthrough of the end-to-end architecture, and high-probability interview questions with strong answers.
+
+1. Your 60-Second Interview Pitch
+> "Analysts, traders, and decision-makers face heavy daily volume across financial, stock, and global news—manually reading every headline and judging whether it is positive, negative, or neutral slows down market decisions.
+> In v1, I ran PySpark in Google Colab, exported cleaned rows to Excel on Google Drive, and connected Power BI manually. That worked as a prototype, but running notebooks by hand every day and managing spreadsheet updates did not scale.
+> In v2, I moved to a Databricks Lakehouse using the Medallion Architecture:
+>  * Bronze ingests raw payloads from the Finnhub API into Delta tables.
+>  * Silver deduplicates records, cleans fields, and applies MERGE upserts into curated Delta tables.
+>  * Gold models a Star Schema with SCD Type 1 for current attributes and SCD Type 2 for historical tracking.
+> I automated the entire pipeline with a Databricks Job scheduled daily at 8:00 AM with email failure/completion alerts, and connected Power BI to Gold via a Serverless SQL Warehouse so stakeholders get fresh sentiment and market insights without manual intervention."
+> 
+
+2. End-to-End Pipeline Walkthrough
+ 1. Ingest Raw Feeds into Bronze Delta Tables
+   Pull daily financial, stock, and global news records from the Finnhub API and persist raw payloads into a Bronze Delta table so you preserve immutable source history for auditing and reprocessing.
+ 2. Deduplicate, Clean, and Merge in Silver
+   Transform Bronze data in Silver by removing duplicate headlines/articles, standardizing timestamps, tickers, and text fields, classifying or structuring sentiment labels (positive, negative, neutral), and using Delta MERGE (WHEN MATCHED / WHEN NOT MATCHED) to upsert cleanly without duplicating history.
+ 3. Model a Star Schema in Gold (SCD Type 1 & Type 2)
+   Organize Gold into fact and dimension tables for BI querying. Apply SCD Type 1 where overwriting current attributes is desired (such as latest metadata corrections) and SCD Type 2 where preserving historical changes matters (such as tracking attribute history over time with effective dates or active flags).
+ 4. Schedule Daily Orchestration at 8:00 AM
+   Wire the ingestion, transformation, and modeling tasks into a Databricks Job scheduled to run daily at 8:00 AM, configured with email notifications so you immediately know when runs succeed or fail.
+ 5. Serve Insights via Serverless SQL Warehouse and Power BI
+   Connect Power BI to the Gold layer using a Databricks Serverless SQL Warehouse (with OAuth/PAT/service principal credentials and server hostname/HTTP path), letting analysts filter sentiment trends across tickers, categories, and dates.
+
+3. Common & Technical Interview Questions with Answers
+Architecture & Design Trade-offs
+Q1: Why did you move away from Google Colab + Google Drive Excel to Databricks Lakehouse?
+ * Strong Answer: "Colab is great for experimentation, but daily manual execution is error-prone and hard to monitor, and Excel files on Google Drive create versioning bottlenecks, size limits, and lack ACID guarantees. Databricks gives me versioned Delta tables, repeatable scheduled jobs, email alerting, and SQL/Spark scalability in one place."
+Q2: Why use Medallion Architecture (Bronze, Silver, Gold) instead of writing straight from the API to reporting tables?
+ * Strong Answer: "Separation of concerns and recoverability. If an API schema changes or sentiment/cleaning logic has a bug, Bronze still holds the raw ingested data so I can fix Silver/Gold and backfill without re-hitting or losing raw records. Silver ensures clean, deduplicated data, and Gold optimizes tables specifically for BI queries and joins."
+Q3: Why use a Serverless SQL Warehouse to connect Power BI to Databricks?
+ * Strong Answer: "A Serverless SQL Warehouse handles compute provisioning and auto-scaling quickly for BI queries without forcing me to manually manage always-on cluster lifecycles for ad-hoc dashboarding. In Power BI, I configure the Databricks connector with the warehouse's server hostname, HTTP path, and authentication method."
+Delta Lake, Upserts, and Dimensional Modeling
+Q4: How do deduplication and MERGE (upsert) work together in your Silver layer?
+ * Strong Answer: "News APIs can return overlapping items across pulls or retries. First, I deduplicate incoming batches on a deterministic business key or unique article/event identifier (keeping the latest or most complete record). Then I run a Delta MERGE into the target Silver table: matching records update if fields changed (WHEN MATCHED), and brand-new records insert (WHEN NOT MATCHED). Deduplicating before MERGE is critical because a MERGE source with duplicate join keys on the same target row can fail or behave unexpectedly."
+Q5: How did you decide between SCD Type 1 and SCD Type 2 in your Gold layer?
+ * Strong Answer: "I used SCD Type 1 when only the current value matters and historical versions add noise—such as correcting a non-historical attribute in place. I used SCD Type 2 when I needed an audit trail of how a tracked entity's attribute changed over time by expiring the prior active record and inserting a new current record with version/effective-date tracking."
+Q6: What makes a good Star Schema for a news & sentiment analytics dashboard?
+ * Strong Answer: "A fact table holds measurable events and metrics—such as news/sentiment records or daily aggregated sentiment counts/scores—linked via foreign keys to dimension tables like dim_date, dim_company or dim_ticker, and dim_source or dim_sentiment. Star schemas keep Power BI relationships clean, predictable, and fast for slicing and dicing."
+Scheduling, Reliability, and Data Quality
+Q7: How do you handle failures, retries, or missing/malformed API responses in your 8:00 AM daily job?
+ * Strong Answer: "External APIs can rate-limit, time out, or return empty/null fields. In Databricks Jobs, I configure task dependencies so downstream Silver/Gold steps only run when upstream steps succeed, set retry policies for transient errors, validate non-null keys/timestamps before merging, and rely on email alerts to investigate failures promptly."
+Q8: How do you prevent duplicate sentiment counts or double-counting when re-running a daily job?
+ * Strong Answer: "By making the pipeline idempotent. Using Delta MERGE on unique keys in Silver and designing Gold loads to handle re-runs cleanly ensures that running the 8:00 AM job twice for the same window doesn't double-insert identical articles or inflate sentiment totals."
+Q9: In Power BI, what is the difference between Import mode and DirectQuery mode with a Databricks SQL Warehouse?
+ * Strong Answer: "In Import mode, Power BI loads a copy of the data into its in-memory engine on a schedule—giving very fast visual interactions and full DAX flexibility, though freshness depends on the refresh schedule. In DirectQuery mode, Power BI pushes live SQL queries down to the Databricks SQL Warehouse as users interact with visuals—giving fresher data and respecting database-level access controls, at the cost of query latency and warehouse compute usage."
+4. Quick Checklist Before Your Interview
+ * Know your exact schema: Be ready to name 1–2 fact tables, 2–3 dimension tables, your business/unique keys, and one concrete example of SCD Type 1 vs. SCD Type 2 in your project.
+ * Be honest about scope: Clearly distinguish what is automated in production (the 8:00 AM Databricks Job, Medallion Delta tables, email alerts, Serverless SQL Warehouse connection to Power BI) versus any future enhancements you plan to add (such as data quality assertions, dead-letter logging, or incremental partitioning).

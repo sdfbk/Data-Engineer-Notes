@@ -26,3 +26,29 @@ Synapse Data Warehouse for SQL Developers / BI Engineers	Provides a traditional 
 Synapse Data Science for Data Scientists	Integrates MLflow and Spark to build, train, track, and deploy machine learning models directly on OneLake data.
 Synapse Real-Time Intelligence for Streaming Engineers	Uses Eventstreams and KQL (Kusto Query Language) Databases to ingest, query, and analyze high-volume, real-time IoT and log data.
 
+
+Step 4: Business Intelligence & Action (Power BI & Data Activator)
+
+Processed data in the Gold layer is exposed to business users for reporting and automated actions.
+• DirectLake Mode: A breakthrough storage mode in Power BI that reads Delta Parquet files directly from OneLake. It delivers near real-time performance without needing to import/duplicate data or run slow DirectQuery translations.
+• Semantic Models: Define business logic, relationships, and DAX calculations on top of your Lakehouse or Warehouse tables.
+• Data Activator: A no-code detection engine that monitors changing data in Power BI reports or Eventstreams and automatically triggers alerts (via Teams, Email, or Power Automate) when specific thresholds are met.
+
+Step 5: Cross-Cutting Governance & Administration
+
+Running vertically across all the steps above is the management and security layer.
+• Microsoft Purview: Automatically tracks end-to-end data lineage (from source to Power BI visual), applies sensitivity labels, and provides a centralized data catalog.
+• Workspaces & Capacities: Workspaces organize items logically for teams, while Fabric Capacities (F-SKUs) provide a single, shared pool of compute power billed centrally across all workloads.
+
+Capabilities and Components of Microsoft Fabric:
+
+Role specific workloads 
+Microsoft 365 Integration 
+Copilot Assistant 
+One lake (Storage)
+Data Warehouse for Structured data
+Data Lakehouse for Structured and Unstructured 
+Power BI for Data visualization 
+Real Time Intelligent for streaming data
+Data Science to prepare ML model
+

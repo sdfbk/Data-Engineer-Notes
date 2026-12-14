@@ -1,0 +1,48 @@
+Here is a complete interview preparation guide tailored directly to your project architecture, data modeling, and business insights.
+
+1. How to Explain This Project in an Interview (The 2-Minute Pitch)
+Structure your explanation using the STAR/CAR framework (Context, Action, Result) so you sound like a business-minded analyst rather than just someone listing Excel features.
+> "To demonstrate end-to-end BI capabilities in a subscription business context, I built a Customer Churn and Revenue Analytics Dashboard simulating a 1,000-customer B2C SaaS company.
+> The core business challenge was that leadership lacked visibility into why customers were churning and how much revenue was at risk across different regions and pricing tiers. Instead of analyzing static spreadsheets, I engineered a repeatable workflow.
+> First, I generated a 1,000-row realistic dataset in Mockaroo with weighted churn distributions and behavioral metrics like tenure and support ticket counts. Next, I used Excel Power Query to build an automated ETL pipeline—enforcing strict data types, calculating lifetime revenue (MonthlyCharges * TenureMonths), and creating a conditional segmentation rule that flags customers as Low, Medium, or High Churn Risk based on support ticket thresholds.
+> Finally, I built a decoupled Calculations layer using dynamic formulas (COUNTIF, AVERAGE) and connected multiple Pivot Tables to a clean, web-style Executive Dashboard using synchronized slicers.
+> The analysis revealed two major takeaways: first, customers logging 5 or more support tickets accounted for the vast majority of churn, proving that support friction is a leading indicator of cancellation. Second, Basic-tier users churned at a significantly higher rate than Enterprise users. By flagging 'Medium Risk' customers at 2–4 tickets, Customer Success teams can intervene proactively before they cancel."
+
+2. The Business Problem & How Your Project Solved It
+| Dimension | Earlier Business Problem (Pain Point) | How Your Project Solved It |
+|---|---|---|
+| Visibility | Leadership only saw reactive, top-level cancellation numbers after revenue was already lost. | Built real-time KPI tracking (Churn Rate, ARPU, Lifetime Revenue) segmented by region and tier. |
+| Root Cause | Teams guessed why users left without connecting product/support friction to financial loss. | Quantified the correlation between Support Tickets and ChurnStatus, proving service bottlenecks trigger attrition. |
+| Data Prep | Manual CSV cleaning was error-prone, slow, and had to be repeated every time new data arrived. | Automated ingestion via Power Query (tbl_ChurnData), ensuring one-click refresh for future monthly exports. |
+| Actionability | Customer Success had no early-warning system to prioritize outreach. | Created a Risk Category rule (Low, Medium, High) so teams can target Medium Risk (2–4 tickets) users before they churn. |
+
+3. Technical Interview Questions & Strong Answers
+
+Q1: Why did you use Power Query instead of just writing formulas directly in the main Excel sheet?
+ * Strong Answer: "Writing formulas directly on raw CSV exports breaks easily when new rows are added or if formatting shifts. Power Query acts as a repeatable ETL layer—it enforces data types, handles transformations like TotalRevenue and Risk Category upstream, and outputs a clean Excel Table (tbl_ChurnData). If next month's CSV drops in, I just hit 'Refresh All' and the entire dashboard updates automatically."
+
+Q2: Why did you create a separate Calculations tab instead of pulling KPIs straight from Pivot Tables?
+ * Strong Answer: "Pivot Tables change shape or layout when filtered, which can break GETPIVOTDATA or cell references on executive summary cards. Using structured table references like =COUNTIF(tbl_ChurnData[ChurnStatus], "Churned") on a dedicated Calculations layer keeps the KPI cards resilient, fast, and clean."
+
+Q3: How did you connect one slicer to control multiple charts at the same time?
+ * Strong Answer: "Because all Pivot Tables share the same underlying data source (tbl_ChurnData), I selected each Slicer, opened Report Connections, and checked all relevant Pivot Tables. That way, filtering by 'North' region or 'UPI' payment method updates every visual simultaneously."
+
+Q4: Looking at your schema, do you see any analytical limitations with synthetic data or your current revenue formula?
+ * (Interviewers love when you proactively critique your own work!)
+ * Strong Answer: "Yes, two things. First, in Mockaroo, variables like SupportTickets and ChurnStatus are generated independently unless custom rules are scripted—in real-world data, I'd validate correlation coefficients statistically rather than relying on synthetic weights. Second, multiplying MonthlyCharges * TenureMonths assumes a customer stayed on the exact same pricing tier for their entire lifecycle, whereas real SaaS data requires tracking upgrades, downgrades, and expansion MRR."
+
+Q5: How would you handle missing values or duplicate CustomerIDs in Power Query if this were messy production data?
+ * Strong Answer: "In Power Query, I would apply Remove Duplicates specifically on the CustomerID column after sorting by LastInteractionDate descending so I keep the most recent record. For nulls in SupportTickets, I'd replace nulls with 0, whereas for MonthlyCharges, I'd either flag them for data engineering review or impute based on the median charge of their SubscriptionTier."
+4. Future Scope & How to Upgrade This Project
+If you want to take this from a strong Excel BI portfolio project to an enterprise-grade Data Analyst / BI Developer project, consider these upgrades:
+ * Migrate to Power BI + DAX (High Impact):
+   * Import your Power Query M-code directly into Power BI Desktop (since Power BI uses the exact same Power Query engine).
+   * Replace basic Excel formulas with DAX measures (CALCULATE, DIVIDE, DATEADD) to calculate Net Revenue Retention (NRR), Customer Lifetime Value (CLV), and Month-over-Month Churn Delta.
+ * Add Cohort Retention Analysis:
+   * Group customers by their SignupDate cohort (e.g., Q1 2024 vs. Q2 2024) and track what percentage remain active at Month 1, Month 3, Month 6, and Month 12. This shows when in the lifecycle churn happens (e.g., poor onboarding in Month 1 vs. contract renewal drop-off in Month 12).
+
+ * Incorporate "Revenue at Risk" & Recency Metrics:
+   * Use LastInteractionDate to create a Days Since Last Active column (TODAY() - LastInteractionDate). A user on an Enterprise plan who hasn't logged in for 60 days is a silent churn risk even if they have 0 support tickets.
+   * Add a KPI card specifically for Monthly Recurring Revenue (MRR) at Risk (SUMIFS of MonthlyCharges where Risk Category = "High Risk" and ChurnStatus = "Active").
+ * Upgrade Your Mockaroo Data Logic:
+   * Use Mockaroo formulas so ChurnStatus is mathematically influenced by SupportTickets and TenureMonths (e.g., higher probability of "Churned" when SupportTickets > 4) so the dataset mirrors realistic behavioral patterns.

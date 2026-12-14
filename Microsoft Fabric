@@ -2,3 +2,27 @@ Microsoft Fabric:
 It is an analytics platform that supports end‑to‑end data workflows, including data ingestion, transformation, real‑time stream processing, analytics, and reporting. It provides integrated experiences such as Data Engineering, Data Factory, Data Science, Real‑Time Intelligence, Data Warehouse, and Databases, which operate over a shared compute and storage model.
 
 Architecture:
+
+Step 1: Data Ingestion (Data Factory)
+
+Data is brought into Fabric from various structured, unstructured, and streaming sources (on-premises databases, cloud storage, APIs, SaaS apps).
+• Data Pipelines: Orchestrate complex data movement and control flow activities at scale.
+• Dataflows Gen2: Provide a low-code, Power Query-based interface for ingesting and transforming smaller or moderately sized datasets.
+• Mirroring: Replicates external databases (like Snowflake, Azure SQL, or Cosmos DB) into Fabric in near real-time without building traditional ETL pipelines.
+
+Step 2: Central Storage (OneLake)
+
+All ingested data lands in OneLake, the foundational SaaS data lake for the entire organization (often called the "OneDrive for data").
+• Delta Parquet Format: Every Fabric engine reads and writes data in this open-source format by default, eliminating data duplication across different tools.
+• Shortcuts: Virtual links that let you reference data stored in external clouds (like Amazon S3 or Azure Data Lake Storage) without physically moving or copying the files.
+
+Step 3: Data Processing, Storage & Analytics Engines
+
+Once data is in OneLake, different personas use specialized compute engines to clean, model, and analyze it—all reading from the exact same underlying files.
+
+Engine / Workload	Primary Persona	Core Function & Components
+Synapse Data Engineering for Data Engineers	Uses Lakehouses and Apache Spark (Notebooks, Spark Job Definitions) to process big data and unstructured files using Python (PySpark), Scala, or SQL.
+Synapse Data Warehouse for SQL Developers / BI Engineers	Provides a traditional transactional Data Warehouse experience using full T-SQL capabilities for structured, relational modeling.
+Synapse Data Science for Data Scientists	Integrates MLflow and Spark to build, train, track, and deploy machine learning models directly on OneLake data.
+Synapse Real-Time Intelligence for Streaming Engineers	Uses Eventstreams and KQL (Kusto Query Language) Databases to ingest, query, and analyze high-volume, real-time IoT and log data.
+
